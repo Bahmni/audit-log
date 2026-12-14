@@ -34,6 +34,7 @@ import java.util.Date;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.MockitoAnnotations.initMocks;
@@ -102,8 +103,24 @@ public class AuditLogControllerTest {
 
     @Test
     public void shouldSaveAuditLog() throws Exception{
+        when(userContext.isAuthenticated()).thenReturn(true);
         AuditLogPayload log = new AuditLogPayload("patientUuid", "message" ,"eventType","module");
         auditLogController.createAuditLog(log);
         verify(auditLogService, times(1)).createAuditLog(log);
+    }
+
+    @Test
+    public void shouldRejectAuditLogCreationWhenUserIsNotLoggedIn() throws Exception {
+        when(userContext.isAuthenticated()).thenReturn(false);
+        AuditLogPayload log = new AuditLogPayload("patientUuid", "message", "eventType", "module");
+
+        try {
+            auditLogController.createAuditLog(log);
+            fail("Expected APIAuthenticationException");
+        } catch (APIAuthenticationException e) {
+            assertEquals("User is not logged in", e.getMessage());
+        }
+
+        verify(auditLogService, never()).createAuditLog(log);
     }
 }

@@ -59,7 +59,11 @@ public class AuditLogController {
     @RequestMapping( method = RequestMethod.POST)
     @ResponseBody
     public void createAuditLog(@RequestBody AuditLogPayload log) throws IOException {
-         auditLogService.createAuditLog(log);
+        UserContext userContext = Context.getUserContext();
+        if (!userContext.isAuthenticated()) {
+            throw new APIAuthenticationException("User is not logged in");
+        }
+        auditLogService.createAuditLog(log);
     }
 
 }

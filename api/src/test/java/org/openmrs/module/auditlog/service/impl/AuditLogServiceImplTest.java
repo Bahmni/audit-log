@@ -22,6 +22,7 @@ import org.mockito.Mock;
 import org.openmrs.Patient;
 import org.openmrs.PatientIdentifier;
 import org.openmrs.User;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.PatientService;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.auditlog.contract.AuditLogPayload;
@@ -37,6 +38,8 @@ import java.util.ArrayList;
 import java.util.Date;
 
 import static org.junit.Assert.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.powermock.api.mockito.PowerMockito.mockStatic;
 import static org.powermock.api.mockito.PowerMockito.when;
@@ -157,6 +160,22 @@ public class AuditLogServiceImplTest {
         Assert.assertEquals(log.getMessage(), argument.getValue().getMessage());
         Assert.assertEquals(log.getEventType(), argument.getValue().getEventType());
         Assert.assertEquals(log.getModule(), argument.getValue().getModule());
+    }
+
+    @Test
+    public void shouldNotCreateAuditLogWhenUserIsNotAuthenticated() throws Exception {
+        AuditLogPayload log = new AuditLogPayload("patientUuid", "message", "eventType", "registration");
+        mockStatic(Context.class);
+        when(Context.getAuthenticatedUser()).thenReturn(null);
+
+        try {
+            auditLogService.createAuditLog(log);
+            Assert.fail("Expected APIAuthenticationException");
+        } catch (APIAuthenticationException e) {
+            Assert.assertEquals("User is not logged in", e.getMessage());
+        }
+
+        verify(auditLogDao, never()).saveAuditLog(any(AuditLog.class));
     }
 
     @Test

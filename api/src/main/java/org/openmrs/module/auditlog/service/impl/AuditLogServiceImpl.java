@@ -18,6 +18,7 @@ import org.openmrs.module.auditlog.model.AuditLog;
 import org.openmrs.module.auditlog.service.AuditLogService;
 import org.openmrs.Patient;
 import org.openmrs.User;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +49,9 @@ public class AuditLogServiceImpl implements AuditLogService {
 
     public void createAuditLog(AuditLogPayload log) {
         User user = Context.getAuthenticatedUser();
+        if (user == null) {
+            throw new APIAuthenticationException("User is not logged in");
+        }
         Patient patient = null;
         if (log.getPatientUuid() != null){
             patient = Context.getPatientService().getPatientByUuid(log.getPatientUuid());
