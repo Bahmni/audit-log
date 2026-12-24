@@ -40,6 +40,13 @@
     <patient_identifier patient_identifier_id="3" patient_id="92" identifier="SEM200000" identifier_type="1"
                         preferred="1" location_id="1" creator="1" date_created="2005-01-01 00:00:00.0" voided="false"
                         uuid="0b7cf2fa-b377-455c-8750-231cf34a21ae"/>
+    <!-- same identifier string under two identifier types, owned by two different patients -->
+    <patient_identifier patient_identifier_id="4" patient_id="91" identifier="SHR100000" identifier_type="1"
+                        preferred="0" location_id="1" creator="1" date_created="2005-01-01 00:00:00.0" voided="false"
+                        uuid="0b7cf2fa-b377-455c-8750-231cf34a21af"/>
+    <patient_identifier patient_identifier_id="5" patient_id="92" identifier="SHR100000" identifier_type="2"
+                        preferred="0" location_id="1" creator="1" date_created="2005-01-01 00:00:00.0" voided="false"
+                        uuid="0b7cf2fa-b377-455c-8750-231cf34a21b0"/>
 
     <!--<person person_id="1024" gender="M" dead="false" creator="1" birthdate_estimated="0" date_created="2008-08-15 15:57:09.0" voided="false" void_reason="For test purposes" uuid="86526ed5-3c11-11de-a0ba-001e378eb67a"/>-->
     <audit_log audit_log_id="1" user_id="2" patient_id="90" event_type="VIEWED_CLINICAL" message="VIEWED_CLINICAL_DASHBOARD message" date_created="2017-03-15 15:57:09.0" uuid="86526ed5-3c11-11de-a0ba-001e378eb67a" module="clinical"/>

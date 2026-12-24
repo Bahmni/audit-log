@@ -25,8 +25,11 @@ import org.openmrs.module.auditlog.dao.AuditLogDao;
 import org.openmrs.module.auditlog.model.AuditLog;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.Arrays;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 
@@ -227,9 +230,21 @@ public class AuditLogDaoImplIT extends BaseIntegrationTest {
 
     @Test
     public void getLogs_shouldNotMatchPatientByName() throws Exception {
+        // index the name so this test would catch a regression to name-based search
         Context.updateSearchIndexForType(PersonName.class);
         List<AuditLog> logs = auditLogDao.getLogs(null, "Avinash", null, null, false, false);
         assertEquals(0, logs.size());
+    }
+
+    @Test
+    public void getLogs_shouldGiveLogsOfAllPatientsSharingTheGivenIdentifier() throws Exception {
+        List<AuditLog> logs = auditLogDao.getLogs(null, "SHR100000", null, null, false, false);
+        assertEquals(2, logs.size());
+        Set<Integer> auditLogIds = new HashSet<Integer>();
+        for (AuditLog log : logs) {
+            auditLogIds.add(log.getAuditLogId());
+        }
+        assertEquals(new HashSet<Integer>(Arrays.asList(3, 5)), auditLogIds);
     }
 
     @Test
