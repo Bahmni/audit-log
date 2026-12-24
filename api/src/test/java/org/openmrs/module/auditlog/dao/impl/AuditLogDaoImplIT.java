@@ -14,6 +14,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.openmrs.Patient;
 import org.openmrs.PatientIdentifier;
+import org.openmrs.PersonName;
 import org.openmrs.User;
 import org.openmrs.api.PatientService;
 import org.openmrs.api.UserService;
@@ -221,6 +222,19 @@ public class AuditLogDaoImplIT extends BaseIntegrationTest {
     @Test
     public void getLogs_shouldGiveEmptyListIfTheGivePatientIdentifierIsInvalid() throws Exception {
         List<AuditLog> logs = auditLogDao.getLogs(null, "GAN200100", null, null, false, false);
+        assertEquals(0, logs.size());
+    }
+
+    @Test
+    public void getLogs_shouldNotMatchPatientByName() throws Exception {
+        Context.updateSearchIndexForType(PersonName.class);
+        List<AuditLog> logs = auditLogDao.getLogs(null, "Avinash", null, null, false, false);
+        assertEquals(0, logs.size());
+    }
+
+    @Test
+    public void getLogs_shouldNotMatchPartialPatientId() throws Exception {
+        List<AuditLog> logs = auditLogDao.getLogs(null, "GAN2000", null, null, false, false);
         assertEquals(0, logs.size());
     }
 

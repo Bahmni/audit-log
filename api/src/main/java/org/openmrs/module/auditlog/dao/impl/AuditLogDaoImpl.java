@@ -16,6 +16,7 @@ import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
 import org.hibernate.sql.JoinType;
 import org.openmrs.Patient;
+import org.openmrs.PatientIdentifier;
 import org.openmrs.api.PatientService;
 import org.openmrs.module.auditlog.dao.AuditLogDao;
 import org.openmrs.module.auditlog.model.AuditLog;
@@ -26,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Component
 public class AuditLogDaoImpl implements AuditLogDao {
@@ -59,12 +61,12 @@ public class AuditLogDaoImpl implements AuditLogDao {
             criteria.add(Restrictions.eq("user.username", username));
         }
         if (patientIdentifier != null) {
-            List<Patient> patients = patientService.getPatients(null, patientIdentifier, null, true);
-            ;
-            if(patients.size() == 0){
+            List<Patient> patients = patientService.getPatientIdentifiers(patientIdentifier, null, null, null, null)
+                    .stream().map(PatientIdentifier::getPatient).distinct().collect(Collectors.toList());
+            if (patients.isEmpty()) {
                 return logs;
             }
-            criteria.add(Restrictions.eq("patient", patients.get(0)));
+            criteria.add(Restrictions.in("patient", patients));
         }
 
         logs.addAll(criteria.list());
